@@ -247,7 +247,9 @@ footer = """
 {{ self::remote_url() }}/compare/{{ release.previous.version }}...{{ release.version }}
 {% endif -%}
 {% else -%}
+{% if release.previous.version -%}
 [unreleased]: {{ self::remote_url() }}/compare/{{ release.previous.version }}...HEAD
+{% endif -%}
 {% endif -%}
 {% endfor %}"""
 trim = true
