@@ -12,8 +12,8 @@ curl -fsSL https://pixi.sh/install.sh | sh
 
 ### GitHub CLI (`gh`)
 
-See the [official installation instructions](https://github.com/cli/cli#installation) for
-your platform.
+See the [official installation instructions](https://github.com/cli/cli#installation)
+for your platform.
 
 ### Authenticate with GitHub
 
@@ -29,7 +29,7 @@ don't already have one. Verify the session:
 gh auth status
 ```
 
----
+______________________________________________________________________
 
 ## 2. Create a new repo from this template
 
@@ -46,21 +46,22 @@ cd my-new-project
 Run these substitutions across the whole repo (your editor's global find-and-replace
 works well here):
 
-| Placeholder | Replace with | Example |
-|---|---|---|
-| `package-name` | PyPI / kebab-case name | `my-project` |
-| `package_name` | Python / snake_case name | `my_project` |
-| `PackageName` | Display name | `MyProject` |
-| `A short description of the project.` | One-line description | `Does something great.` |
-| `dewberry/package-name` | `<github-org>/<repo>` | `dewberry/my-project` |
-| `dewberry.github.io/package-name` | Docs URL | `dewberry.github.io/my-project` |
+| Placeholder                           | Replace with             | Example                         |
+| ------------------------------------- | ------------------------ | ------------------------------- |
+| `package-name`                        | PyPI / kebab-case name   | `my-project`                    |
+| `package_name`                        | Python / snake_case name | `my_project`                    |
+| `PackageName`                         | Display name             | `MyProject`                     |
+| `A short description of the project.` | One-line description     | `Does something great.`         |
+| `dewberry/package-name`               | `<github-org>/<repo>`    | `dewberry/my-project`           |
+| `dewberry.github.io/package-name`     | Docs URL                 | `dewberry.github.io/my-project` |
 
 Files that need updating:
 
 - `pyproject.toml` — `name`, `description`, `urls`, `[tool.coverage.run].source_pkgs`,
-  `[tool.ruff.lint.isort].known-first-party`, `[tool.ty.src].include`,
-  `[tool.pixi.pypi-dependencies]`
-- `mkdocs.yml` — `site_name`, `site_url`, `repo_url`, `edit_uri`, `extra.homepage`, `extra.social`
+    `[tool.ruff.lint.isort].known-first-party`, `[tool.ty.src].include`,
+    `[tool.pixi.pypi-dependencies]`
+- `mkdocs.yml` — `site_name`, `site_url`, `repo_url`, `edit_uri`, `extra.homepage`,
+    `extra.social`
 - `src/package_name/` — rename the directory itself to your snake_case name
 - `src/package_name/__init__.py` — update the module docstring and imports
 - `src/package_name/package_name.py` — rename and replace with your actual code
@@ -107,29 +108,29 @@ pixi r lint      # installs hooks and runs them across the repo
 
 This template is set up for [Conventional Commits](https://www.conventionalcommits.org).
 All commit messages should follow the `<type>: <description>` format — e.g.
-`feat: add raster export`, `fix: handle missing CRS`, `chore: bump dependencies`.
-See `CONTRIBUTING.md` for the full type reference and changelog mapping.
+`feat: add raster export`, `fix: handle missing CRS`, `chore: bump dependencies`. See
+`CONTRIBUTING.md` for the full type reference and changelog mapping.
 
 ## 5. Manage example notebooks
 
 Notebooks live in `docs/examples/` as **percent-format `.py` files** (the source of
 truth) paired with `.ipynb` files (generated, used by mkdocs-jupyter).
 
-| Task | Command | When to use |
-|---|---|---|
-| Sync `.py` → `.ipynb` | `pixi r nb-sync` | After editing a `.py` notebook |
-| Execute all notebooks | `pixi r nb-execute` | Before building docs |
-| Sync then execute | `pixi r nb-run` | Typical pre-commit / pre-docs workflow |
-| Pair an imported `.ipynb` | `pixi r nb-pair` | One-time setup for an external notebook |
-| Strip outputs | `pixi r nb-clear` | Before committing (keeps diffs clean) |
+| Task                      | Command             | When to use                             |
+| ------------------------- | ------------------- | --------------------------------------- |
+| Sync `.py` → `.ipynb`     | `pixi r nb-sync`    | After editing a `.py` notebook          |
+| Execute all notebooks     | `pixi r nb-execute` | Before building docs                    |
+| Sync then execute         | `pixi r nb-run`     | Typical pre-commit / pre-docs workflow  |
+| Pair an imported `.ipynb` | `pixi r nb-pair`    | One-time setup for an external notebook |
+| Strip outputs             | `pixi r nb-clear`   | Before committing (keeps diffs clean)   |
 
 **Adding a new notebook:**
 
 1. Copy `docs/examples/example.py` and rename it.
-2. Add a thumbnail at `docs/examples/images/<name>.svg` (or `.png`).
-3. Add a card to `docs/examples/index.md` following the existing pattern.
-4. Add a nav entry in `mkdocs.yml` under `Examples`.
-5. Run `pixi r nb-run` to generate and execute the `.ipynb`.
+1. Add a thumbnail at `docs/examples/images/<name>.svg` (or `.png`).
+1. Add a card to `docs/examples/index.md` following the existing pattern.
+1. Add a nav entry in `mkdocs.yml` under `Examples`.
+1. Run `pixi r nb-run` to generate and execute the `.ipynb`.
 
 ## 6. Common development tasks
 
@@ -157,9 +158,9 @@ pixi r docs-serve
 
 Add these secrets in your GitHub repo settings (`Settings → Secrets → Actions`):
 
-| Secret | Purpose |
-|---|---|
-| `CODECOV_TOKEN` | Coverage uploads to [codecov.io](https://codecov.io) |
+| Secret                     | Purpose                                                                    |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `CODECOV_TOKEN`            | Coverage uploads to [codecov.io](https://codecov.io)                       |
 | `PyPI` (trusted publisher) | PyPI release (configure via PyPI's trusted publisher UI — no token needed) |
 
 ## 8. Set up GitHub Pages for docs
@@ -194,7 +195,8 @@ git tag -a v0.1.0 -m v0.1.0 && git push && git push --tags
 
 This triggers the `release.yml` workflow, which:
 
-1. Generates release notes from conventional commits using [git-cliff](https://git-cliff.org)
-2. Creates a GitHub Release
-3. Builds and inspects the package (with SLSA provenance)
-4. Publishes to PyPI
+1. Generates release notes from conventional commits using
+    [git-cliff](https://git-cliff.org)
+1. Creates a GitHub Release
+1. Builds and inspects the package (with SLSA provenance)
+1. Publishes to PyPI
