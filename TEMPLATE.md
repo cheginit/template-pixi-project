@@ -35,7 +35,7 @@ ______________________________________________________________________
 
 ```bash
 gh repo create my-new-project \
-  --template dewberry/template-pixi-project \
+  --template cheginit/template-pixi-project \
   --private \
   --clone
 cd my-new-project
@@ -52,13 +52,14 @@ works well here):
 | `package_name`                        | Python / snake_case name | `my_project`                    |
 | `PackageName`                         | Display name             | `MyProject`                     |
 | `A short description of the project.` | One-line description     | `Does something great.`         |
-| `dewberry/package-name`               | `<github-org>/<repo>`    | `dewberry/my-project`           |
-| `dewberry.github.io/package-name`     | Docs URL                 | `dewberry.github.io/my-project` |
+| `cheginit/package-name`               | `<github-org>/<repo>`    | `cheginit/my-project`           |
+| `cheginit.github.io/package-name`     | Docs URL                 | `cheginit.github.io/my-project` |
 
 Files that need updating:
 
 - `pyproject.toml` — `name`, `description`, `urls`, `[tool.coverage.run].source_pkgs`,
-    `[tool.ruff.lint.isort].known-first-party`, `[tool.ty.src].include`,
+    `[tool.ruff.lint.isort].known-first-party`,
+    `[tool.ruff.lint.flake8-tidy-imports].require-lazy.exclude`,
     `[tool.pixi.pypi-dependencies]`
 - `mkdocs.yml` — `site_name`, `site_url`, `repo_url`, `edit_uri`, `extra.homepage`,
     `extra.social`
@@ -84,18 +85,20 @@ pixi install -e typecheck
 All other environments (`test311`, `test314`, `lint`, `docs`) are used on-demand or in
 CI and do not need to be pre-installed.
 
-### VS Code — ty extension
+### VS Code — Pyright extension
 
-This project uses [ty](https://github.com/astral-sh/ty) for type checking. Install the
-official VS Code extension for inline diagnostics:
+This project uses [Pyright](https://github.com/microsoft/pyright) for type checking.
+Install the official VS Code extension for inline diagnostics:
 
 ```bash
-code --install-extension astral-sh.ty
+code --install-extension ms-pyright.pyright
 ```
 
-Or search for **"ty"** by Astral in the Extensions panel (`Ctrl+Shift+X` /
-`Cmd+Shift+X`). The `pyproject.toml` already points ty at `.pixi/envs/typecheck/` via
-`tool.ty.environment.python`, so no manual interpreter selection is needed.
+Or search for **"Pyright"** in the Extensions panel (`Ctrl+Shift+X` / `Cmd+Shift+X`).
+Then point it at the pixi dev environment: open the Command Palette (`Ctrl+Shift+P` /
+`Cmd+Shift+P`), run **Python: Select Interpreter**, and pick
+`.pixi/envs/dev/bin/python`. The `[tool.pyright]` section in `pyproject.toml` is picked
+up automatically.
 
 ### Install pre-commit hooks
 
@@ -114,7 +117,7 @@ All commit messages should follow the `<type>: <description>` format — e.g.
 ## 5. Manage example notebooks
 
 Notebooks live in `docs/examples/` as **percent-format `.py` files** (the source of
-truth) paired with `.ipynb` files (generated, used by mkdocs-jupyter).
+truth) paired with `.ipynb` files (generated, used by `mkdocs-jupyter`).
 
 | Task                      | Command             | When to use                             |
 | ------------------------- | ------------------- | --------------------------------------- |
@@ -154,7 +157,86 @@ pixi r docs-build
 pixi r docs-serve
 ```
 
-## 7. Configure CI/CD secrets
+## 7. Lazy loading
+
+Geospatial libraries (`geopandas`, `rasterio`, `xarray`, …) are large and slow to
+import. This template is set up so your package's startup time stays fast even when
+those libraries are listed as dependencies. See the
+[flake8-lazy blog post](https://iscinumpy.dev/post/flake8-lazy/) for the full
+background.
+
+### Public API (`__init__.py`)
+
+The `_LAZY_IMPORTS` dict in `__init__.py` wires up `__getattr__` so that submodules and
+their exported symbols are only imported the first time they are accessed:
+
+```python
+_LAZY_IMPORTS: dict[str, tuple[str, str | None]] = {
+    # (attribute name) -> (module to import, attribute inside that module or None)
+    "exceptions": ("my_project.exceptions", None),  # whole submodule
+    "MyClass": ("my_project.core", "MyClass"),  # single symbol
+}
+```
+
+The `TYPE_CHECKING` block above it gives pyright full visibility at zero runtime cost.
+Add every public symbol here and keep `__all__` in sync.
+
+### Within submodules (`__lazy_modules__`)
+
+Any module that imports a potentially heavy package at module level must declare it in
+`__lazy_modules__`. This satisfies the `flake8-lazy` pre-commit hook and is the
+forward-compatible preparation for Python 3.15's native `lazy import` syntax:
+
+```python
+# src/my_project/raster.py
+__lazy_modules__ = ["rasterio", "xarray"]
+
+import rasterio
+import xarray as xr
+```
+
+On Python < 3.15 the imports are still eager when the submodule is first loaded, but
+because the submodule itself is only loaded lazily (via `__getattr__` in `__init__.py`),
+the heavy import is deferred until first use. On Python 3.15+ `__lazy_modules__` will
+make them natively lazy within the module too.
+
+The ruff rule `TID253` (`flake8-tidy-imports.require-lazy`) enforces this across the
+whole codebase. Lightweight internal modules (like `exceptions`) are excluded from that
+rule in `pyproject.toml`; they still need a `__lazy_modules__` entry to satisfy
+`flake8-lazy`.
+
+### Optional dependencies (`MissingDependencyError`)
+
+For packages that are truly optional, import inside the function and raise
+`MissingDependencyError` on failure:
+
+```python
+from my_project.exceptions import MissingDependencyError
+
+
+def read_raster(path: str):
+    try:
+        import rasterio
+    except ImportError as e:
+        raise MissingDependencyError("rasterio") from e
+    return rasterio.open(path)  # IDE has full type info here
+```
+
+`MissingDependencyError` inherits from `ImportError` and produces an actionable install
+message. A built-in lookup table handles cases where the import name differs from the
+install name (e.g. `cv2` → `opencv`); pass `install_name=` to override.
+
+### Forcing eager imports (CI / debugging)
+
+```bash
+EAGER_IMPORT=1 python -c "import my_project"
+```
+
+Setting `EAGER_IMPORT` to any value other than `"0"` or empty causes `__init__.py` to
+resolve all lazy members immediately, which surfaces `ImportError`s that would otherwise
+be hidden until runtime.
+
+## 8. Configure CI/CD secrets
 
 Add these secrets in your GitHub repo settings (`Settings → Secrets → Actions`):
 
@@ -163,14 +245,14 @@ Add these secrets in your GitHub repo settings (`Settings → Secrets → Action
 | `CODECOV_TOKEN`            | Coverage uploads to [codecov.io](https://codecov.io)                       |
 | `PyPI` (trusted publisher) | PyPI release (configure via PyPI's trusted publisher UI — no token needed) |
 
-## 8. Set up GitHub Pages for docs
+## 9. Set up GitHub Pages for docs
 
 After the first push to `main`, the `docs.yml` workflow will publish the site to the
 `gh-pages` branch. Enable Pages in your repo settings:
 
 `Settings → Pages → Source → Deploy from branch → gh-pages / root`
 
-## 9. Tag a release
+## 10. Tag a release
 
 First update `CHANGELOG.md` with all commits since the last release:
 
