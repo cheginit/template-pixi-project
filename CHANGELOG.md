@@ -6,4 +6,4 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project ad
 
 ## [Unreleased]
 
-[unreleased]: https://github.com/dewberry/package-name/compare/HEAD...HEAD
+[unreleased]: https://github.com/cheginit/package-name/compare/HEAD...HEAD

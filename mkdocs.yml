@@ -1,5 +1,5 @@
 site_name: PackageName
-site_url: https://dewberry.github.io/package-name/
+site_url: https://cheginit.github.io/package-name/
 
 theme:
   name: materialx
@@ -59,7 +59,7 @@ theme:
   - toc.follow
   - toc.integrate
 
-repo_url: https://github.com/dewberry/package-name/
+repo_url: https://github.com/cheginit/package-name/
 edit_uri: edit/main/docs/
 
 markdown_extensions:
@@ -88,12 +88,12 @@ markdown_extensions:
     permalink: '#'
 
 extra:
-  homepage: https://dewberry.github.io/package-name/
+  homepage: https://cheginit.github.io/package-name/
   version:
     provider: mike
   social:
   - icon: fontawesome/brands/github
-    link: https://github.com/dewberry
+    link: https://github.com/cheginit
 
 nav:
 - Getting Started: README.md
