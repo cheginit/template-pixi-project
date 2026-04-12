@@ -113,7 +113,6 @@ cache
 .DS_Store
 junit.xml
 .coverage
-pixi.lock
 *.egg-info
 data
 .nox
