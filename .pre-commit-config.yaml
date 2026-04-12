@@ -39,7 +39,7 @@ repos:
     exclude: ^docs/examples/notebooks/.*\.py$
 
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.15.5
+  rev: v0.15.10
   hooks:
   - id: ruff
     name: Linting with Ruff
@@ -48,6 +48,17 @@ repos:
   - id: ruff-format
     name: Formatting with Ruff
     types_or: [python, jupyter]
+
+- repo: local
+  hooks:
+  - id: flake8-lazy
+    name: Detect imports that can be lazy
+    entry: flake8
+    args: [--select=LZY]
+    language: python
+    additional_dependencies: [flake8, flake8-lazy]
+    types: [python]
+    exclude: ^(tests|docs)/
 
 - repo: https://github.com/PyCQA/doc8
   rev: v2.0.0
@@ -65,7 +76,7 @@ repos:
     - tomli
 
 - repo: https://github.com/tox-dev/pyproject-fmt
-  rev: v2.16.2
+  rev: v2.21.0
   hooks:
   - id: pyproject-fmt
     name: Apply a consistent format to pyproject.toml
@@ -77,7 +88,7 @@ repos:
     args: [--autofix, --indent, '2']
 
 - repo: https://github.com/rhysd/actionlint
-  rev: v1.7.11
+  rev: v1.7.12
   hooks:
   - id: actionlint
     files: .github/workflows/
