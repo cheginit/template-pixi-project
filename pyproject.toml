@@ -263,10 +263,12 @@ reportUnknownVariableType = false
 
 [tool.pytest]
 ini_options.testpaths = [
+  "src",
   "tests",
 ]
 ini_options.addopts = [
   "--import-mode=importlib",
+  "--doctest-modules",
   "-v",
   "--cov",
   "--cov-append",

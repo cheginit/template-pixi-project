@@ -1,11 +1,11 @@
 """Logging utilities for package_name.
 
-Example:
--------
->>> from package_name import configure_logger, logger
->>> configure_logger(verbose=True)          # console shows DEBUG+
->>> configure_logger(file="run.log")        # also log to file
->>> logger.info("Starting pipeline")
+Examples
+--------
+>>> from package_name._logging import configure_logger, logger
+>>> configure_logger(verbose=True)  # doctest: +SKIP
+>>> configure_logger(file="run.log")  # doctest: +SKIP
+>>> logger.info("Starting pipeline")  # doctest: +SKIP
 """
 
 from __future__ import annotations
