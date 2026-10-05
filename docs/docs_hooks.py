@@ -41,12 +41,16 @@ _ROOT = Path(__file__).parent.parent
 changelog = _ROOT / "CHANGELOG.md"
 contributing = _ROOT / "CONTRIBUTING.md"
 readme = _ROOT / "README.md"
+# README links here until template users delete both
+template = _ROOT / "TEMPLATE.md"
 license = _ROOT / "LICENSE"
 
 
 def on_files(files: Files, config: MkDocsConfig) -> Files:
     """Add root-level markdown files to the documentation site."""
-    for path in (changelog, contributing, readme):
+    for path in (changelog, contributing, readme, template):
+        if not path.exists():
+            continue
         files.append(
             File(
                 path=path.name,
