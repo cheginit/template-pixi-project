@@ -172,13 +172,10 @@ lint.select = [ "ALL" ]
 # Adopted from https://github.com/python-attrs/attrs/blob/main/pyproject.toml
 lint.ignore = [
   "ANN",     # pyright is better at this
-  "ARG",     # unused arguments are normal when implementing interfaces
   "COM",     # ruff format takes care of our commas
   "CPY",     # no per-file copyright headers; LICENSE covers the project
-  "D",       # we prefer our own docstring style
   "E501",    # leave line-length enforcement to ruff format
   "FBT",     # we don't hate bool args around here
-  "FIX",     # yes, we want XXX as a marker
   "ISC001",  # conflicts with ruff format
   "N",       # we need more naming freedom
   "PLC0415", # sometimes, imports have to live elsewhere
@@ -188,22 +185,27 @@ lint.ignore = [
   "TC003",   # stdlib typing-only imports are cheap, keep simple for docs
   "TRY301",  # raising within try/except is fine for us
 ]
-lint.per-file-ignores."docs/*.py" = [
+lint.per-file-ignores."docs/**/*.py" = [
   "A001",   # shadowing builtins like `license` is fine for file paths
   "INP001", # no need for init files in docs
 ]
-lint.per-file-ignores."docs/examples/*.{py,ipynb}" = [
+lint.per-file-ignores."docs/**/*.{py,ipynb}" = [
   # notebook-generated files
   "B018",
   "D100",
+  # notebook cells naturally introduce imports mid-file
+  "E402",
   # we have commented-out code in notebook headers
   "ERA001",
+  # demo notebooks print their results; keep the print calls
+  "T201",
 ]
 lint.per-file-ignores."tests/*.py" = [
   "B015",    # pointless comparison in tests aren't pointless
   "B017",    # pytest.raises(Exception) is fine
   "B018",    # pointless expressions in tests aren't pointless
   "BLE001",  # Blind excepts are fine in tests
+  "D",       # No need for docstrings in tests
   "DTZ",     # datetime best practices don't matter in tests
   "EM",      # no need for exception msg hygiene in tests
   "INP001",  # no need for init files in tests
@@ -228,10 +230,14 @@ lint.extend-safe-fixes = [
 ]
 # Require lazy imports by default, except for modules with import-time side effects.
 lint.flake8-tidy-imports.require-lazy = { include = "all", exclude = [ "sitecustomize", "package_name.exceptions" ] }
+# *args/**kwargs in overrides and callbacks are often intentionally unused
+lint.flake8-unused-arguments.ignore-variadic-names = true
 lint.isort.known-first-party = [ "package_name" ]
 lint.isort.required-imports = [ "from __future__ import annotations" ]
+lint.pydocstyle.convention = "numpy"
 
 [tool.codespell]
+ignore-words-list = "gage,gages,pervious"
 skip = "__pycache__,_build,.mypy_cache,.git,./htmlcov,.pixi,pixi.lock,**.ipynb"
 
 [tool.pyproject-fmt]
