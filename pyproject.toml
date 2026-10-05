@@ -11,7 +11,7 @@ description = "A short description of the project."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [ { name = "Taher Chegini", email = "cheginit@gmail.com" } ]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Science/Research",
@@ -19,7 +19,6 @@ classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
@@ -130,8 +129,8 @@ lint = "pre-commit run --all-files"
 pcupdate = "pre-commit autoupdate"
 spell = "codespell -w"
 
-[tool.pixi.feature.py311.dependencies]
-python = "~=3.11.0"
+[tool.pixi.feature.py312.dependencies]
+python = "~=3.12.0"
 # These system deps are usually needed for geospatial projects
 libgdal-core = "*"
 hdf5 = "*"
@@ -162,14 +161,13 @@ typecheck = "pyright"
 
 [tool.pixi.environments]
 dev = { features = [ "dev", "py314" ] }
-test311 = { features = [ "test", "py311" ] }
+test312 = { features = [ "test", "py312" ] }
 test314 = { features = [ "test", "py314" ] }
 typecheck = { features = [ "typecheck", "py314" ] }
 lint = { features = [ "lint", "py314" ], no-default-feature = true }
 docs = { features = [ "docs", "py314" ] }
 
 [tool.ruff]
-target-version = "py311"
 line-length = 100
 exclude = [ ".pixi", "__pycache__" ]
 lint.select = [ "ALL" ]
@@ -244,7 +242,7 @@ max_supported_python = "3.14"
 expand_tables = [ "tool.git-cliff", "tool.pixi" ]
 
 [tool.pyright]
-pythonVersion = "3.11"
+pythonVersion = "3.12"
 typeCheckingMode = "strict"
 include = [ "src" ]
 ignore = [

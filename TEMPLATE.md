@@ -82,7 +82,7 @@ pixi install -e dev
 pixi install -e typecheck
 ```
 
-All other environments (`test311`, `test314`, `lint`, `docs`) are used on-demand or in
+All other environments (`test312`, `test314`, `lint`, `docs`) are used on-demand or in
 CI and do not need to be pre-installed.
 
 ### VS Code — Pyright extension
