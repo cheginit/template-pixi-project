@@ -299,8 +299,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 """
-body = """
-{%- macro remote_url() -%}
+body = '''{%- macro remote_url() -%}
   https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}
 {%- endmacro -%}
 
@@ -313,43 +312,33 @@ body = """
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group }}
 {%- for commit in commits %}
-- {% if commit.scope %}**{{ commit.scope }}**: {% endif %}\
-{{ commit.message | split(pat="\\n") | first | upper_first | trim }}\
-{% if commit.breaking %} (**breaking**){% endif %}\
-{% if commit.remote.username %} by @{{ commit.remote.username }}{% endif %}\
-{% if commit.remote.pr_number %} in \
-[#{{ commit.remote.pr_number }}]({{ self::remote_url() }}/pull/{{ commit.remote.pr_number }})\
-{% endif %}
+- {% if commit.scope %}**{{ commit.scope }}**: {% endif %}{{ commit.message | split(pat="\n") | first | upper_first | trim }}{% if commit.breaking %} (**breaking**){% endif %}{% if commit.remote.username %} by @{{ commit.remote.username }}{% endif %}{% if commit.remote.pr_number %} in [#{{ commit.remote.pr_number }}]({{ self::remote_url() }}/pull/{{ commit.remote.pr_number }}){% endif %}
 {%- endfor %}
 {% endfor %}
 
 {%- if github.contributors | filter(attribute="is_first_time", value=true) | length != 0 %}
 ### New Contributors
 {% for contributor in github.contributors | filter(attribute="is_first_time", value=true) %}
-- @{{ contributor.username }} made their first contribution\
-{% if contributor.pr_number %} in \
-[#{{ contributor.pr_number }}]({{ self::remote_url() }}/pull/{{ contributor.pr_number }})\
-{% endif %}
+- @{{ contributor.username }} made their first contribution{% if contributor.pr_number %} in [#{{ contributor.pr_number }}]({{ self::remote_url() }}/pull/{{ contributor.pr_number }}){% endif %}
 {%- endfor %}
-{% endif %}\n
-"""
-footer = """
-{%- macro remote_url() -%}
+{% endif %}
+
+'''
+footer = '''{%- macro remote_url() -%}
   https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}
 {%- endmacro -%}
 
 {% for release in releases -%}
 {% if release.version -%}
 {% if release.previous.version -%}
-[{{ release.version | trim_start_matches(pat="v") }}]: \
-{{ self::remote_url() }}/compare/{{ release.previous.version }}...{{ release.version }}
+[{{ release.version | trim_start_matches(pat="v") }}]: {{ self::remote_url() }}/compare/{{ release.previous.version }}...{{ release.version }}
 {% endif -%}
 {% else -%}
 {% if release.previous.version -%}
 [unreleased]: {{ self::remote_url() }}/compare/{{ release.previous.version }}...HEAD
 {% endif -%}
 {% endif -%}
-{% endfor %}"""
+{% endfor %}'''
 trim = true
 
 [tool.git-cliff.git]
