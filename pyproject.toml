@@ -37,21 +37,30 @@ dependencies = [
   "scipy",
   "shapely>=2",
 ]
-optional-dependencies.dev = [
+urls.Changelog = "https://github.com/cheginit/package-name/blob/main/CHANGELOG.md"
+urls.CI = "https://github.com/cheginit/package-name/actions"
+urls.Documentation = "https://cheginit.github.io/package-name"
+urls.Homepage = "https://cheginit.github.io/package-name"
+urls.Issues = "https://github.com/cheginit/package-name/issues"
+
+[dependency-groups]
+dev = [
   "git-cliff",
   "ipykernel",
   "ipywidgets",
   "jupytext",
   "matplotlib",
   "nbconvert",
-  "pandas-stubs",
-  "pytest",
-  "scipy-stubs",
-  "types-geopandas",
-  "types-pyyaml",
-  "types-shapely",
+  { include-group = "test" },
+  { include-group = "typecheck" },
 ]
-optional-dependencies.docs = [
+test = [
+  "coverage[toml]",
+  "pytest",
+  "pytest-cov",
+  "pytest-sugar",
+]
+docs = [
   "jupytext",
   "mike>=2",
   "mkdocs>=1.6",
@@ -60,16 +69,11 @@ optional-dependencies.docs = [
   "mkdocstrings[python]>=0.27",
   "ruff",
 ]
-optional-dependencies.lint = [
+lint = [
   "codespell",
   "pre-commit",
 ]
-optional-dependencies.test = [
-  "coverage[toml]",
-  "pytest-cov",
-  "pytest-sugar",
-]
-optional-dependencies.typecheck = [
+typecheck = [
   "pandas-stubs",
   "pyright",
   "scipy-stubs",
@@ -77,11 +81,6 @@ optional-dependencies.typecheck = [
   "types-pyyaml",
   "types-shapely",
 ]
-urls.Changelog = "https://github.com/cheginit/package-name/blob/main/CHANGELOG.md"
-urls.CI = "https://github.com/cheginit/package-name/actions"
-urls.Documentation = "https://cheginit.github.io/package-name"
-urls.Homepage = "https://cheginit.github.io/package-name"
-urls.Issues = "https://github.com/cheginit/package-name/issues"
 
 [tool.hatch]
 version.source = "vcs"
