@@ -10,6 +10,8 @@ Example:
 
 from __future__ import annotations
 
+__lazy_modules__ = ["datetime", "pathlib", "typing"]
+
 import logging
 import sys
 from datetime import datetime
