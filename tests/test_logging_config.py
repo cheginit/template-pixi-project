@@ -175,6 +175,30 @@ class TestConfigureLogger:
         configure_logger(verbose=False)
         assert get_log_file_path() is None
 
+    def test_file_only_requires_file(self):
+        with pytest.raises(ValueError, match="file_only"):
+            configure_logger(file_only=True)
+
+    def test_leaving_file_only_restores_console(self, tmp_path):
+        import package_name._logging as mod
+
+        configure_logger(file=tmp_path / "test.log", file_only=True)
+        configure_logger(verbose=True)
+        assert mod._console_handler in logger.handlers
+
+    def test_rejected_call_keeps_existing_setup(self, tmp_path):
+        import package_name._logging as mod
+
+        log_file = tmp_path / "test.log"
+        configure_logger(file=log_file, file_only=True)
+        handlers = list(logger.handlers)
+        with pytest.raises(ValueError, match="file_mode"):
+            configure_logger(level="DEBUG", file=tmp_path / "other.log", file_mode="x")
+        assert logger.handlers == handlers
+        assert get_log_file_path() == log_file
+        assert mod._console_handler is not None
+        assert mod._console_handler.level == logging.WARNING
+
 
 class TestGetLogFilePath:
     def test_none_when_no_file_handler(self):

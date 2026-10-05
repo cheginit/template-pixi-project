@@ -95,42 +95,43 @@ def _configure_file_handler(
 ) -> None:
     global _file_handler  # noqa: PLW0603
 
-    if file is None:
-        if _file_handler is not None:
-            logger.removeHandler(_file_handler)
-            _file_handler.close()
-            _file_handler = None
-        return
+    # Validate and open the new handler before touching the current setup,
+    # so a rejected call leaves the existing handlers in place.
+    if file_only and file is None:
+        msg = "file_only=True requires file to be set."
+        raise ValueError(msg)
+    if file_mode not in ("a", "w"):
+        msg = f"Invalid file_mode: {file_mode!r}. Must be 'a' or 'w'."
+        raise ValueError(msg)
+    file_level_int = _validate_level(file_level) if file_level is not None else logging.DEBUG
+
+    new_handler = None
+    if file is not None:
+        filepath = Path(file)
+        filepath.parent.mkdir(parents=True, exist_ok=True)
+        new_handler = logging.FileHandler(filepath, mode=file_mode)
+        new_handler.setLevel(file_level_int)
+        new_handler.setFormatter(
+            logging.Formatter(
+                fmt="[%(asctime)s] %(levelname)-8s %(message)s",
+                datefmt="%Y/%m/%d %H:%M:%S",
+            )
+        )
+        if new_handler.stream is not None:  # pyright: ignore[reportUnnecessaryComparison]
+            new_handler.stream.reconfigure(line_buffering=True)
 
     if _file_handler is not None:
         logger.removeHandler(_file_handler)
         _file_handler.close()
-        _file_handler = None
+    _file_handler = new_handler
+    if _file_handler is not None:
+        logger.addHandler(_file_handler)
 
-    file_level_int = _validate_level(file_level) if file_level is not None else logging.DEBUG
-
-    filepath = Path(file)
-    filepath.parent.mkdir(parents=True, exist_ok=True)
-
-    if file_mode not in ("a", "w"):
-        msg = f"Invalid file_mode: {file_mode!r}. Must be 'a' or 'w'."
-        raise ValueError(msg)
-
-    _file_handler = logging.FileHandler(filepath, mode=file_mode)
-    _file_handler.setLevel(file_level_int)
-    _file_handler.setFormatter(
-        logging.Formatter(
-            fmt="[%(asctime)s] %(levelname)-8s %(message)s",
-            datefmt="%Y/%m/%d %H:%M:%S",
-        )
-    )
-    logger.addHandler(_file_handler)
-
-    if _file_handler.stream is not None:  # pyright: ignore[reportUnnecessaryComparison]
-        _file_handler.stream.reconfigure(line_buffering=True)
-
-    if file_only and _console_handler is not None:
-        logger.removeHandler(_console_handler)
+    if _console_handler is not None:
+        if file_only:
+            logger.removeHandler(_console_handler)
+        else:
+            logger.addHandler(_console_handler)
 
 
 def configure_logger(
@@ -159,14 +160,21 @@ def configure_logger(
         Append or overwrite the log file. Defaults to ``'a'``.
     file_only : bool, optional
         If ``True``, disable console logging. Requires ``file`` to be set.
+        Any later call without ``file_only=True`` restores console logging.
+
+    Raises
+    ------
+    ValueError
+        If a level or ``file_mode`` is invalid, or ``file_only`` is set without ``file``.
+        The existing handlers are left unchanged.
     """
+    console_level = None
     if level is not None:
-        level_int = _validate_level(level)
-        if _console_handler is not None:
-            _console_handler.setLevel(level_int)
+        console_level = _validate_level(level)
     elif verbose is not None:
         console_level = logging.DEBUG if verbose else logging.WARNING
-        if _console_handler is not None:
-            _console_handler.setLevel(console_level)
 
     _configure_file_handler(file, file_level, file_mode, file_only)
+
+    if console_level is not None and _console_handler is not None:
+        _console_handler.setLevel(console_level)
