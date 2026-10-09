@@ -130,7 +130,7 @@ docs-deploy = "mike deploy --push --title latest latest"
 docs-release = "mike deploy --push --update-aliases $(git describe --tags --abbrev=0) stable"
 
 [tool.pixi.feature.lint.tasks]
-lint = "pre-commit run --all-files"
+lint = "pre-commit run --all-files && python scripts/lint_untracked.py"
 pcupdate = "pre-commit autoupdate"
 spell = "codespell -w"
 
@@ -199,6 +199,7 @@ lint.per-file-ignores."docs/**/*.{py,ipynb}" = [
   # demo notebooks print their results; keep the print calls
   "T201",
 ]
+lint.per-file-ignores."scripts/*.py" = [ "INP001" ]
 lint.per-file-ignores."tests/*.py" = [
   "B015",    # pointless comparison in tests aren't pointless
   "B017",    # pytest.raises(Exception) is fine

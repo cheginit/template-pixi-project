@@ -147,7 +147,7 @@ pixi r test-all
 # Type check
 pixi r typecheck
 
-# Lint & format (runs pre-commit on all files)
+# Lint & format (pre-commit on all tracked files, then on untracked ones by name)
 pixi r lint
 
 # Build docs
