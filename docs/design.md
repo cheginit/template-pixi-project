@@ -130,9 +130,10 @@ limits.
 - **Date:** 2026-03-18; tag guard and pre-releases added on 2026-12-16.
 - **Decision:** `pixi r release v<version> [notes-file]` tags `HEAD` only when it is on
     `origin/main` and pushes that tag alone; the notes file becomes the tag message.
-    `.github/workflows/release.yml` accepts PEP 440 final and pre-release tags. It
-    writes a final release's notes with git-cliff and a pre-release's from its tag
-    message, builds with uv, checks that each distribution installs, imports, and
+    `.github/workflows/release.yml` accepts PEP 440 final and pre-release tags and stops
+    unless the tagged commit is on `main`, so a tag pushed by hand cannot bypass the
+    task. It writes a final release's notes with git-cliff and a pre-release's from its
+    tag message, builds with uv, checks that each distribution installs, imports, and
     carries the tag's version, and publishes to PyPI through trusted publishing.
 - **Why:** No PyPI token lives in the repository, and a tag on an unmerged commit cannot
     publish.
