@@ -3,7 +3,7 @@
 Run from the new project's root, a git repository with the template's files staged or
 committed:
 
-    uv run --no-project python .agents/skills/new-project/init_project.py \
+    pixi exec python .agents/skills/new-project/init_project.py \
         --name my-project --title "My Project" \
         --description "Does one thing well." --repo owner/my-project
 
@@ -14,6 +14,7 @@ It rewrites every tracked text file except ``TEMPLATE.md`` and this skill, renam
 from __future__ import annotations
 
 import argparse
+import keyword
 import re
 import subprocess
 import sys
@@ -41,6 +42,27 @@ def _text(path: Path) -> str | None:
         return None
 
 
+def _checked(args: argparse.Namespace) -> tuple[str, str, str]:
+    """Return the module name, docs URL without scheme, and class prefix, or exit."""
+    if not re.fullmatch(r"[a-z][a-z0-9]*(-[a-z0-9]+)*", args.name):
+        sys.exit(f"--name must be kebab-case: {args.name!r}")
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repo):
+        sys.exit(f"--repo must be owner/name: {args.repo!r}")
+    module = args.name.replace("-", "_")
+    if keyword.iskeyword(module):
+        sys.exit(f"--name makes the module {module!r}, a Python keyword")
+    # The values land inside double-quoted TOML and Python strings.
+    for value in (args.title, args.description):
+        if '"' in value or "\\" in value:
+            sys.exit(f"use no double quote or backslash in --title or --description: {value!r}")
+    owner, repo_name = args.repo.split("/")
+    docs = (args.docs_url or f"https://{owner}.github.io/{repo_name}/").removeprefix("https://")
+    prefix = args.class_prefix or re.sub(r"\W", "", args.title)
+    if not prefix.isidentifier() or not prefix[0].isupper():
+        sys.exit(f"--class-prefix must be a CamelCase identifier: {prefix!r}")
+    return module, docs, prefix
+
+
 def main() -> None:
     """Parse the arguments, rewrite the files, rename the package, and check the result."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -51,17 +73,7 @@ def main() -> None:
     parser.add_argument("--docs-url", help="default: https://<owner>.github.io/<name>/")
     parser.add_argument("--class-prefix", help="prefix of the error class; default: --title")
     args = parser.parse_args()
-
-    if not re.fullmatch(r"[a-z][a-z0-9]*(-[a-z0-9]+)*", args.name):
-        sys.exit(f"--name must be kebab-case: {args.name!r}")
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repo):
-        sys.exit(f"--repo must be owner/name: {args.repo!r}")
-    module = args.name.replace("-", "_")
-    owner, repo_name = args.repo.split("/")
-    docs = (args.docs_url or f"https://{owner}.github.io/{repo_name}/").removeprefix("https://")
-    prefix = args.class_prefix or re.sub(r"\W", "", args.title)
-    if not prefix.isidentifier() or not prefix[0].isupper():
-        sys.exit(f"--class-prefix must be a CamelCase identifier: {prefix!r}")
+    module, docs, prefix = _checked(args)
 
     # Most specific first, so a URL is replaced before the name inside it.
     pairs = [

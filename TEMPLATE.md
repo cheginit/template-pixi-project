@@ -51,7 +51,7 @@ cd my-new-project
 file and renames the package directory:
 
 ```bash
-uv run --no-project python .agents/skills/new-project/init_project.py \
+pixi exec python .agents/skills/new-project/init_project.py \
   --name my-project --title "My Project" --description "Does something great." \
   --repo cheginit/my-project
 ```

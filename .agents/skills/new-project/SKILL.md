@@ -37,7 +37,7 @@ own history:
 
 ```bash
 mkdir "$P" && git -C "$T" archive HEAD | tar -x -C "$P"
-cd "$P" && git init -q && git add -A
+cd "$P" && git init -q -b main && git add -A
 ```
 
 `gh repo create <owner>/<name> --template cheginit/template-pixi-project --clone` copies
@@ -47,7 +47,7 @@ the maintainer's yes.
 ## 3. Replace the placeholders
 
 ```bash
-uv run --no-project python .agents/skills/new-project/init_project.py \
+pixi exec python .agents/skills/new-project/init_project.py \
   --name <name> --title "<Title>" --description "<One sentence.>" --repo <owner>/<name>
 ```
 
