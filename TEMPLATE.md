@@ -59,8 +59,7 @@ Files that need updating:
 
 - `pyproject.toml` — `name`, `description`, `urls`, `[tool.coverage.run].source_pkgs`,
     `[tool.ruff.lint.isort].known-first-party`, `[tool.pixi.pypi-dependencies]`
-- `mkdocs.yml` — `site_name`, `site_url`, `repo_url`, `edit_uri`, `extra.homepage`,
-    `extra.social`
+- `zensical.toml` — `site_name`, `site_description`, `site_url`, `repo_url`, `repo_name`
 - `src/package_name/` — rename the directory itself to your snake_case name
 - `src/package_name/__init__.py` — update the module docstring and imports
 - `src/package_name/package_name.py` — rename and replace with your actual code
@@ -153,7 +152,8 @@ All commit messages should follow the `<type>: <description>` format — e.g.
 ## 5. Manage example notebooks
 
 Notebooks live in `docs/examples/` as **percent-format `.py` files** (the source of
-truth) paired with `.ipynb` files (generated, used by `mkdocs-jupyter`).
+truth) paired with `.ipynb` files. Commit each notebook with its outputs: `pixi r docs`
+converts it to a Markdown page beside it without running it.
 
 | Task                      | Command             | When to use                             |
 | ------------------------- | ------------------- | --------------------------------------- |
@@ -161,15 +161,18 @@ truth) paired with `.ipynb` files (generated, used by `mkdocs-jupyter`).
 | Execute all notebooks     | `pixi r nb-execute` | Before building docs                    |
 | Sync then execute         | `pixi r nb-run`     | Typical pre-commit / pre-docs workflow  |
 | Pair an imported `.ipynb` | `pixi r nb-pair`    | One-time setup for an external notebook |
-| Strip outputs             | `pixi r nb-clear`   | Before committing (keeps diffs clean)   |
 
 **Adding a new notebook:**
 
 1. Copy `docs/examples/example.py` and rename it.
 1. Add a thumbnail at `docs/examples/images/<name>.svg` (or `.png`).
-1. Add a card to `docs/examples/index.md` following the existing pattern.
-1. Add a nav entry in `mkdocs.yml` under `Examples`.
+1. Add a card to `docs/examples/index.md` following the existing pattern. The card links
+    the generated `<name>.md` page; the strict build fails on a card whose notebook is
+    missing.
 1. Run `pixi r nb-run` to generate and execute the `.ipynb`.
+
+Guide pages go in `docs/guide/`, listed in `docs/guide/.nav.yml`. `pixi r -e dev guides`
+runs each page's `python` blocks in order as one script.
 
 ## 6. Common development tasks
 
@@ -186,8 +189,8 @@ pixi r typecheck
 # Lint & format (pre-commit on all tracked files, then on untracked ones by name)
 pixi r lint
 
-# Build docs
-pixi r docs-build
+# Build docs (strict); needs network for the roadmap and what's-new pages
+pixi r docs
 
 # Serve docs locally
 pixi r docs-serve
@@ -289,10 +292,15 @@ Add these secrets in your GitHub repo settings (`Settings → Secrets → Action
 
 ## 9. Set up GitHub Pages for docs
 
-After the first push to `main`, the `docs.yml` workflow will publish the site to the
-`gh-pages` branch. Enable Pages in your repo settings:
+`docs.yml` builds the site on every PR and deploys `main` to GitHub Pages. Set the Pages
+source once:
 
-`Settings → Pages → Source → Deploy from branch → gh-pages / root`
+`Settings → Pages → Source → GitHub Actions`
+
+`docs/index.md` includes `README.md` and `docs/contributing.md` includes the
+contributing guide, so links in those files must be absolute URLs: a relative link
+resolves against the site, where its target does not exist, and the strict build does
+not catch it.
 
 ## 10. Tag a release
 

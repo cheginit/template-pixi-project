@@ -1,3 +1,3 @@
-# API Reference
+# API reference
 
 ::: package_name
