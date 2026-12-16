@@ -64,7 +64,7 @@ repos:
     language: python
     additional_dependencies: [flake8, flake8-lazy]
     types: [python]
-    exclude: ^(tests|docs|scripts)/
+    exclude: ^(tests|docs|scripts|\.agents)/
 
 - repo: https://github.com/PyCQA/doc8
   rev: v2.0.0
@@ -110,5 +110,6 @@ repos:
     - ruff
     - mdformat-config
     - mdformat-toc
-    args: [--wrap, '88']
+    # Unwrapped front matter keeps a SKILL.md description on one line.
+    args: [--wrap, '88', --wrap-front-matter, '0']
     exclude: ^docs/reference/

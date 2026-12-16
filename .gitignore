@@ -118,6 +118,20 @@ cache
 .pixi
 .DS_Store
 junit.xml
+
+# AI agents. AGENTS.md and .agents/skills/ are shared; .claude/skills links to the latter.
+# The rest of both directories holds local notes, drafts, and review output. The negations
+# override a global ignore of these directories.
+!/.agents/
+/.agents/*
+!/.agents/skills
+!/.claude/
+/.claude/*
+!/.claude/skills
+# Claude Code skips AGENTS.md when either file exists, so keep personal ones out; a
+# personal one starts with @AGENTS.md.
+CLAUDE.md
+CLAUDE.local.md
 .coverage
 *.egg-info
 data
