@@ -36,7 +36,7 @@ def blocks(page: Path) -> list[tuple[int, str]]:
 
 def main() -> None:
     """Run the pages named on the command line, or every guide page."""
-    pages = [Path(arg) for arg in sys.argv[1:]] or sorted(GUIDE.glob("*.md"))
+    pages = [Path(arg) for arg in sys.argv[1:]] or sorted(GUIDE.rglob("*.md"))
     failed: list[Path] = []
     for page in pages:
         found = blocks(page)
