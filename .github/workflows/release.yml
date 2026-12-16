@@ -1,40 +1,51 @@
-name: Publish
+name: Release
 
 on:
   push:
+    # PEP 440 final and pre-release versions only.
     tags:
-    - v*
-  workflow_dispatch: # allows you to trigger manually
+    - v[0-9]+.[0-9]+.[0-9]+
+    - v[0-9]+.[0-9]+.[0-9]+rc[0-9]+
+    - v[0-9]+.[0-9]+.[0-9]+[ab][0-9]+
 
 permissions: {}
 
 jobs:
   release-notes:
-    name: Create Release Notes
+    name: Create release notes
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: write # create the GitHub release
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
         persist-credentials: false
-
-    - name: Generate release notes with git-cliff
-      uses: orhun/git-cliff-action@f50e11560dce63f7c33227798f90b924471a88b5 # v4.8.0
+    # checkout can leave the tag lightweight (actions/checkout#882), dropping the release summary.
+    - run: git fetch --force origin "+refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+    # tag_pattern matches only vX.Y.Z, so a pre-release such as v0.1.0rc1 gets its tag message as notes.
+    - id: kind
+      run: |
+        if [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "prerelease=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > release-notes.md
+        fi
+    - uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+      if: steps.kind.outputs.prerelease == 'false'
       with:
+        version: v2.14.2 # same as the dev environment's git-cliff
         config: pyproject.toml
         args: --latest --strip all
       env:
         OUTPUT: release-notes.md
         GITHUB_REPO: ${{ github.repository }}
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-    - name: Create GitHub Release
-      if: startsWith(github.ref, 'refs/tags/')
-      run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file release-notes.md
+    - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file release-notes.md --prerelease="$PRERELEASE"
       env:
         GH_TOKEN: ${{ github.token }}
+        PRERELEASE: ${{ steps.kind.outputs.prerelease }}
 
   build:
     name: Build distribution
@@ -42,21 +53,22 @@ jobs:
     permissions:
       contents: read
     steps:
-    - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
-        fetch-depth: 0 # hatch-vcs derives the version from tags
+        fetch-depth: 0 # hatch-vcs reads tags for the version
         persist-credentials: false
-    - name: Install uv
-      uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        enable-cache: false # avoid cache poisoning in a publishing pipeline
-    - name: Install Python 3.14
-      run: uv python install 3.14
-    - name: Build
-      run: uv build
-    - name: Upload distribution artifacts
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        enable-cache: false # no cache poisoning in a publishing pipeline
+    - run: uv build
+    # Each distribution installs alone, imports, and carries the tag's version.
+    - run: |
+        for dist in dist/*.whl dist/*.tar.gz; do
+          uv run --isolated --no-project --with "$dist" python -c \
+            'import sys, package_name as p; assert p.__version__ == sys.argv[1], p.__version__' \
+            "${GITHUB_REF_NAME#v}"
+        done
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: dist
         path: dist/
@@ -64,7 +76,6 @@ jobs:
   publish:
     name: Publish to PyPI
     needs: [build, release-notes]
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment:
       name: pypi

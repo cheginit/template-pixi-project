@@ -79,9 +79,11 @@ platforms = [ "linux-64", "osx-arm64", "win-64" ]
 package_name = { path = ".", editable = true }
 
 [tool.pixi.tasks]
-# Usage: pixi r release v0.1.0
-release = { cmd = "git tag -a {{ version }} -m {{ version }} && git push && git push --tags", args = [
-  { arg = "version" }
+# Tags only a commit already on origin/main. An optional notes file becomes the tag message.
+# Usage: pixi r release v0.1.0 [notes.md]
+release = { cmd = "git fetch origin main && git merge-base --is-ancestor HEAD origin/main && git tag -a {{ version }} {% if notes %}-F {{ notes }}{% else %}-m {{ version }}{% endif %} && git push origin refs/tags/{{ version }}", args = [
+  { arg = "version" },
+  { arg = "notes", default = "" },
 ] }
 
 [tool.pixi.feature.dev.tasks]
@@ -295,7 +297,9 @@ body = '''{%- macro remote_url() -%}
 {% else -%}
 ## [Unreleased]
 {% endif -%}
-
+{% if message and message | trim != version %}
+{{ message | trim }}
+{% endif %}
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group }}
 {%- for commit in commits %}
@@ -349,7 +353,8 @@ commit_parsers = [
 ]
 protect_breaking_commits = true
 filter_commits = false
-tag_pattern = "v[0-9].*"
+# Only final versions count, so a final's notes start at the previous final, past any rc.
+tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
 topo_order = false
 sort_commits = "newest"
 

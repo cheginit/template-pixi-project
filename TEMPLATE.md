@@ -315,20 +315,19 @@ git push
 Then tag and publish:
 
 ```bash
-pixi r release --version v0.1.0
+pixi r release v0.1.0 [notes.md]
 ```
 
-This creates an annotated tag, pushes any unpushed commits first, then pushes the tag.
-It is equivalent to:
-
-```bash
-git tag -a v0.1.0 -m v0.1.0 && git push && git push --tags
-```
+This tags `HEAD` only when it is already on `origin/main`, then pushes that tag alone.
+An optional notes file becomes the tag message, which heads the release notes. A
+pre-release tag such as `v0.1.0rc1` gets its tag message as notes and is marked a
+pre-release on GitHub.
 
 This triggers the `release.yml` workflow, which:
 
 1. Generates release notes from conventional commits using
     [git-cliff](https://git-cliff.org)
 1. Creates a GitHub Release
-1. Builds and inspects the package (with SLSA provenance)
+1. Builds the package and checks that each distribution installs, imports, and carries
+    the tag's version
 1. Publishes to PyPI
