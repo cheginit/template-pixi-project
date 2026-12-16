@@ -85,7 +85,7 @@ def test_fetch_keeps_the_token_off_a_next_link_outside_the_api(
     sent: list[str] = []
 
     class _Opener:
-        def open(self, request: object, timeout: float) -> _Reply:  # noqa: ARG002
+        def open(self, request: object, **_kwargs: object) -> _Reply:
             sent.append(request.full_url)  # type: ignore[attr-defined]
             return _Reply('<https://evil.example/2>; rel="next"')
 

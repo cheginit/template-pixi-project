@@ -117,7 +117,7 @@ docs = { cmd = "zensical build --clean --strict", depends-on = [ "notebooks", "r
 docs-serve = { cmd = "zensical serve", depends-on = [ "notebooks", "roadmap", "whats-new" ] }
 
 [tool.pixi.feature.lint.tasks]
-lint = "pre-commit run --all-files && python scripts/lint_untracked.py"
+lint = "pre-commit run --all-files && python scripts/lint_untracked.py && python scripts/lock_sdists.py"
 # Resolves pyproject.toml from PyPI, as a new install would, with its extras and dependency
 # groups, and checks every package against the advisory databases.
 audit = "pysentry-rs . --fail-on low"
@@ -230,6 +230,14 @@ lint.pydocstyle.convention = "numpy"
 [tool.codespell]
 ignore-words-list = "gage,gages,pervious"
 skip = "__pycache__,_build,.mypy_cache,.git,./htmlcov,.pixi,pixi.lock,**.ipynb"
+
+[tool.vulture]
+paths = [ "src", "tests" ]
+ignore_names = [ "test_*" ]
+# pytest wires fixtures and parametrize args at collection time.
+ignore_decorators = [ "@property", "@pytest.fixture", "@pytest.mark.*" ]
+# At 80% vulture reports only unused imports, unused arguments, and unreachable code.
+min_confidence = 80
 
 [tool.pyproject-fmt]
 # keep classifiers in sync with the CI test matrix
