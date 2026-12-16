@@ -60,6 +60,10 @@ docs = [
 lint = [
   "codespell",
   "pre-commit",
+  "pysentry-rs",
+  # pysentry resolves transitive dependencies through uv; without it, it audits only the
+  # direct dependencies' lower bounds.
+  "uv",
 ]
 typecheck = [
   "pyright",
@@ -114,6 +118,9 @@ docs-serve = { cmd = "zensical serve", depends-on = [ "notebooks", "roadmap", "w
 
 [tool.pixi.feature.lint.tasks]
 lint = "pre-commit run --all-files && python scripts/lint_untracked.py"
+# Resolves pyproject.toml from PyPI, as a new install would, with its extras and dependency
+# groups, and checks every package against the advisory databases.
+audit = "pysentry-rs . --fail-on low"
 pcupdate = "pre-commit autoupdate"
 spell = "codespell -w"
 
@@ -144,7 +151,8 @@ dev = { features = [ "dev", "py315" ] }
 test312 = { features = [ "test", "py312" ] }
 test315 = { features = [ "test", "py315" ] }
 typecheck = { features = [ "typecheck", "py315" ] }
-lint = { features = [ "lint", "py315" ], no-default-feature = true }
+# The audit resolves for this Python, so lint stays on the floor, where backports install.
+lint = { features = [ "lint", "py312" ], no-default-feature = true }
 docs = { features = [ "docs", "py315" ], no-default-feature = true }
 
 [tool.ruff]

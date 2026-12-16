@@ -100,3 +100,5 @@ jobs:
         environments: lint
         locked: true
     - run: pixi run lint
+    # Needs network: resolves the dependencies from PyPI and checks their advisories.
+    - run: pixi run audit
