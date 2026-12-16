@@ -27,15 +27,7 @@ classifiers = [
 dynamic = [
   "version",
 ]
-# Some common geospatial deps
-dependencies = [
-  "geopandas>=1",
-  "numpy>=2",
-  "pandas>=2",
-  "pyyaml",
-  "scipy",
-  "shapely>=2",
-]
+dependencies = []
 urls.Changelog = "https://github.com/cheginit/package-name/blob/main/CHANGELOG.md"
 urls.CI = "https://github.com/cheginit/package-name/actions"
 urls.Documentation = "https://cheginit.github.io/package-name"
@@ -73,12 +65,7 @@ lint = [
   "pre-commit",
 ]
 typecheck = [
-  "pandas-stubs",
   "pyright",
-  "scipy-stubs",
-  "types-geopandas",
-  "types-pyyaml",
-  "types-shapely",
 ]
 
 [tool.hatch]
@@ -90,13 +77,6 @@ build.targets.wheel.packages = [
 [tool.pixi.workspace]
 channels = [ "conda-forge" ]
 platforms = [ "linux-64", "osx-arm64", "win-64" ]
-
-[tool.pixi.dependencies]
-# These system deps are usually needed for geospatial projects
-libgdal-core = "*"
-hdf5 = "*"
-libnetcdf = "*"
-proj = "*"
 
 [tool.pixi.pypi-dependencies]
 package_name = { path = ".", editable = true }

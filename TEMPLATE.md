@@ -68,6 +68,44 @@ Files that need updating:
 - `CHANGELOG.md` — update the header
 - `docs/examples/example.py` — rename and replace with real examples (see step 5)
 
+### Geospatial stack (opt-in)
+
+The template starts with no runtime dependencies. A geospatial project adds this block
+to `pyproject.toml`, then runs `pixi lock`:
+
+```toml
+[project]
+dependencies = [
+  "geopandas>=1",
+  "numpy>=2",
+  "pandas>=2",
+  "pyyaml",
+  "scipy",
+  "shapely>=2",
+]
+
+[dependency-groups]
+typecheck = [
+  "pandas-stubs",
+  "pyright",
+  "scipy-stubs",
+  "types-geopandas",
+  "types-pyyaml",
+  "types-shapely",
+]
+
+[tool.pixi.dependencies]
+hdf5 = "*"
+libgdal-core = "*"
+libnetcdf = "*"
+proj = "*"
+```
+
+The Python packages stay PyPI wheels, so `pip install` works without conda. pixi takes
+the hard system libraries (GDAL, PROJ, HDF5, netCDF) from conda-forge for development.
+The environment then holds two copies of GDAL and GEOS, one in the wheels and one from
+conda-forge. That duplication is expected.
+
 ## 4. Set up the development environment
 
 Install the two environments you need locally:
