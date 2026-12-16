@@ -1,6 +1,10 @@
 # Using This Template
 
 > **Delete this file** once you have finished setting up your new project.
+>
+> To start a project with a coding agent, ask it to use this template as the base. It
+> follows `.agents/skills/new-project/SKILL.md`, which runs the steps below and fills in
+> the project's agent context. The rest of this file is the manual path.
 
 ## 1. Install prerequisites
 
@@ -43,8 +47,14 @@ cd my-new-project
 
 ## 3. Find & replace all placeholders
 
-Run these substitutions across the whole repo (your editor's global find-and-replace
-works well here):
+`.agents/skills/new-project/init_project.py` makes these substitutions in every tracked
+file and renames the package directory:
+
+```bash
+uv run --no-project python .agents/skills/new-project/init_project.py \
+  --name my-project --title "My Project" --description "Does something great." \
+  --repo cheginit/my-project
+```
 
 | Placeholder                           | Replace with             | Example                         |
 | ------------------------------------- | ------------------------ | ------------------------------- |
@@ -66,6 +76,20 @@ Files that need updating:
 - `README.md` — fill in the project description and usage
 - `CHANGELOG.md` — update the header
 - `docs/examples/example.py` — rename and replace with real examples (see step 5)
+- `AGENTS.md`, `REVIEW.md`, `SECURITY.md`, `docs/design.md` — fill every
+    `<!-- template: -->` slot; `git grep -n "<!-- template:"` lists them
+
+### Agent context
+
+`AGENTS.md` is the contributing guide for people and coding agents, and the docs site
+renders it as the Contributing page. `REVIEW.md` sets what a review checks and how deep
+it goes. `docs/design.md` records the design decisions; D-01 to D-10 come from this
+template, and a project's own decisions continue from D-11. Skills live in
+`.agents/skills/`, and `.claude/skills` links to them. Each file marks the places a
+project fills in with a `<!-- template: ... -->` comment.
+
+`CLAUDE.md` and `CLAUDE.local.md` stay untracked for personal instructions. Claude Code
+skips `AGENTS.md` when either exists, so start a personal one with `@AGENTS.md`.
 
 ### Geospatial stack (opt-in)
 
@@ -113,7 +137,7 @@ Install the two environments you need locally:
 # IDE support, running notebooks, and interactive development
 pixi install -e dev
 
-# Type checking with ty
+# Type checking with pyright
 pixi install -e typecheck
 ```
 
