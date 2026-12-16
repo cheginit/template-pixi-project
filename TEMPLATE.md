@@ -147,7 +147,7 @@ pixi r lint      # installs hooks and runs them across the repo
 This template is set up for [Conventional Commits](https://www.conventionalcommits.org).
 All commit messages should follow the `<type>: <description>` format — e.g.
 `feat: add raster export`, `fix: handle missing CRS`, `chore: bump dependencies`. See
-`CONTRIBUTING.md` for the full type reference and changelog mapping.
+the Git section of `AGENTS.md` for the types and how they map to release-note sections.
 
 ## 5. Manage example notebooks
 

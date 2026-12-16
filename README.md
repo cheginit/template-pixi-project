@@ -27,8 +27,8 @@ import package_name
 ## Contributing
 
 Contributions are welcome! Please see
-[CONTRIBUTING.md](https://github.com/cheginit/package-name/blob/main/CONTRIBUTING.md)
-for details.
+[AGENTS.md](https://github.com/cheginit/package-name/blob/main/AGENTS.md), the
+contributing guide for people and coding agents.
 
 ## License
 
