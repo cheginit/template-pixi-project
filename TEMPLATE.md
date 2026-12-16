@@ -58,9 +58,7 @@ works well here):
 Files that need updating:
 
 - `pyproject.toml` — `name`, `description`, `urls`, `[tool.coverage.run].source_pkgs`,
-    `[tool.ruff.lint.isort].known-first-party`,
-    `[tool.ruff.lint.flake8-tidy-imports].require-lazy.exclude`,
-    `[tool.pixi.pypi-dependencies]`
+    `[tool.ruff.lint.isort].known-first-party`, `[tool.pixi.pypi-dependencies]`
 - `mkdocs.yml` — `site_name`, `site_url`, `repo_url`, `edit_uri`, `extra.homepage`,
     `extra.social`
 - `src/package_name/` — rename the directory itself to your snake_case name
@@ -200,10 +198,16 @@ because the submodule itself is only loaded lazily (via `__getattr__` in `__init
 the heavy import is deferred until first use. On Python 3.15+ `__lazy_modules__` will
 make them natively lazy within the module too.
 
-The ruff rule `TID253` (`flake8-tidy-imports.require-lazy`) enforces this across the
-whole codebase. Lightweight internal modules (like `exceptions`) are excluded from that
-rule in `pyproject.toml`; they still need a `__lazy_modules__` entry to satisfy
-`flake8-lazy`.
+The `flake8-lazy` hook is the only check on these lists. It flags a module-level import
+missing from `__lazy_modules__` (`LZY101`, `LZY102`) and a listed module that the code
+touches at import time (`LZY401`). It leaves out modules Python imports at startup
+(`sys`) and modules used while the module loads, such as `logging` in `_logging.py` or
+`functools` behind a `@functools.cache` decorator.
+
+Ruff's `flake8-tidy-imports.require-lazy` setting (rule `TID254`) stays unset. With
+`include = "all"` it asks for every module-level import to be lazy, so it flags the
+imports that `flake8-lazy` keeps eager on purpose. Ruff's `TID255` stays on and agrees
+with `LZY401`.
 
 ### Optional dependencies (`MissingDependencyError`)
 

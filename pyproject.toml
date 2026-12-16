@@ -228,8 +228,8 @@ lint.extend-safe-fixes = [
   # absolute imports
   "TID252",
 ]
-# Require lazy imports by default, except for modules with import-time side effects.
-lint.flake8-tidy-imports.require-lazy = { include = "all", exclude = [ "sitecustomize", "package_name.exceptions" ] }
+# No require-lazy (TID254): the flake8-lazy hook owns `__lazy_modules__`, and "all" would
+# demand lazy imports it keeps eager on purpose (startup modules, load-time use).
 # *args/**kwargs in overrides and callbacks are often intentionally unused
 lint.flake8-unused-arguments.ignore-variadic-names = true
 lint.isort.known-first-party = [ "package_name" ]
