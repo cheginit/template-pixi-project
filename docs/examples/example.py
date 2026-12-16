@@ -26,7 +26,7 @@
 # - Run `pixi r nb-sync` to generate/update the paired `.ipynb`.
 # - Run `pixi r nb-execute` to execute the notebook in-place.
 # - Run `pixi r nb-run` to do both in one step (sync → execute).
-# - Run `pixi r nb-clear` to strip outputs before committing.
+# - Commit the notebook with its outputs, which the docs render.
 
 # %%
 from __future__ import annotations

@@ -1,8 +1,8 @@
 # PackageName
 
 > **Using this template?** See
-> [TEMPLATE.md](https://github.com/cheginit/package-name/blob/main/TEMPLATE.md) for
-> setup instructions, then delete that file.
+> [TEMPLATE.md](https://github.com/cheginit/template-pixi-project/blob/main/TEMPLATE.md)
+> for setup instructions, then delete that file.
 
 A short description of the project.
 
@@ -12,10 +12,10 @@ A short description of the project.
 pip install package-name
 ```
 
-Or with conda/pixi:
+Or into a pixi workspace:
 
 ```console
-pixi add package-name
+pixi add --pypi package-name
 ```
 
 ## Usage
