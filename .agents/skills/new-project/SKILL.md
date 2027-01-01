@@ -1,6 +1,12 @@
 ---
 name: new-project
-description: Start a new Python project from template-pixi-project. Copies the template, replaces its placeholders with init_project.py, sets the dependency stack, fills every `<!-- template: -->` slot in AGENTS.md, REVIEW.md, SECURITY.md, and docs/design.md, records the first decisions, adds project skills, and runs the full gate. Use when asked to start, scaffold, create, or bootstrap a project, package, or repository from this template or with it "as a base".
+description: >-
+  Start a new Python project from template-pixi-project. Copies the template, replaces
+  its placeholders with init_project.py, sets the dependency stack, fills every
+  `<!-- template: -->` slot in AGENTS.md, REVIEW.md, SECURITY.md, and docs/design.md, records
+  the first decisions, adds project skills, and runs the full gate. Use when asked to
+  start, scaffold, create, or bootstrap a project, package, or repository from this
+  template or with it "as a base".
 ---
 
 # Start a project from this template
