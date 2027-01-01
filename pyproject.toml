@@ -39,9 +39,7 @@ urls.Issues = "https://github.com/cheginit/package-name/issues"
 dev = [
   "git-cliff",
   "ipykernel",
-  "ipywidgets",
   "jupytext",
-  "matplotlib",
   "nbconvert",
   { include-group = "test" },
   { include-group = "typecheck" },
